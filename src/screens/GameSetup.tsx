@@ -1,7 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { Cover } from '../components/Covers';
 import { Icon } from '../components/Icon';
-import { Avatar, Spinner, TopBar } from '../components/ui';
+import { Avatar, Spinner, TopBar } from '../components/common';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { GameMeta } from '../games/registry';
 import { ANY_CATEGORY, CATEGORY_NAMES } from '../games/imposter/words';
 import { Player } from '../games/types';
@@ -124,14 +128,23 @@ export function GameSetup({ game }: { game: GameMeta }) {
           </div>
         </section>
 
-        <div className="segmented" role="group" aria-label="How do you want to play?">
-          <button aria-pressed={mode === 'local'} onClick={() => (setMode('local'), setError(null))}>
+        <ToggleGroup
+          type="single"
+          aria-label="How do you want to play?"
+          value={mode}
+          onValueChange={(v) => {
+            if (!v) return;
+            setMode(v as 'local' | 'online');
+            setError(null);
+          }}
+        >
+          <ToggleGroupItem value="local">
             <Icon name="phone" size={18} /> On this device
-          </button>
-          <button aria-pressed={mode === 'online'} onClick={() => (setMode('online'), setError(null))}>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="online">
             <Icon name="globe" size={18} /> Online
-          </button>
-        </div>
+          </ToggleGroupItem>
+        </ToggleGroup>
 
         {mode === 'local' ? (
           <>
@@ -151,55 +164,53 @@ export function GameSetup({ game }: { game: GameMeta }) {
                     </label>
                     <input id={`name-${i}`} value={n} maxLength={20} placeholder={`Player ${i + 1}`} onChange={(e) => setName(i, e.target.value)} autoComplete="off" />
                     {!twoPlayer && names.length > game.minPlayers && (
-                      <button className="icon-btn" style={{ background: 'transparent' }} aria-label={`Remove ${n || `player ${i + 1}`}`} onClick={() => setNames((ns) => ns.filter((_, j) => j !== i))}>
+                      <Button variant="ghost" size="icon" className="bg-transparent text-muted-foreground" aria-label={`Remove ${n || `player ${i + 1}`}`} onClick={() => setNames((ns) => ns.filter((_, j) => j !== i))}>
                         <Icon name="close" size={16} strokeWidth={2.2} />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ))}
                 {!twoPlayer && names.length < game.maxPlayers && (
-                  <button className="add-person" onClick={() => setNames((ns) => [...ns, `Player ${ns.length + 1}`])}>
+                  <Button variant="outline" className="h-14 rounded-2xl border-[1.5px] border-dashed border-white/15 text-sm" onClick={() => setNames((ns) => [...ns, `Player ${ns.length + 1}`])}>
                     <Icon name="plus" size={16} strokeWidth={2.2} /> Add player
-                  </button>
+                  </Button>
                 )}
               </div>
             </section>
             {game.id === 'imposter' && <ImposterOptions minutes={minutes} setMinutes={setMinutes} category={category} setCategory={setCategory} />}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 'auto' }}>
-              <button className="btn primary big block" onClick={startLocalGame} data-testid="start-local">
+              <Button size="lg" className="w-full" onClick={startLocalGame} data-testid="start-local">
                 Start game <Icon name="arrow" size={18} strokeWidth={2.4} />
-              </button>
+              </Button>
               {resume && (
-                <button className="btn ghost block" onClick={() => navigate(`/play/${game.id}/local`)}>
+                <Button variant="ghost" className="w-full" onClick={() => navigate(`/play/${game.id}/local`)}>
                   Continue the current game
-                </button>
+                </Button>
               )}
             </div>
           </>
         ) : (
           <>
             {myRoom && (
-              <button className="btn block" onClick={() => navigate(`/room/${myRoom.code}`)}>
+              <Button variant="secondary" className="w-full" onClick={() => navigate(`/room/${myRoom.code}`)}>
                 Back to room {formatCode(myRoom.code)}
-              </button>
+              </Button>
             )}
-            <div className="field">
-              <label htmlFor="my-name">Your name</label>
-              <input id="my-name" className="input" value={myName} maxLength={20} placeholder="How friends will see you" onChange={(e) => setMyName(e.target.value)} autoComplete="nickname" />
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="my-name">Your name</Label>
+              <Input id="my-name" value={myName} maxLength={20} placeholder="How friends will see you" onChange={(e) => setMyName(e.target.value)} autoComplete="nickname" />
             </div>
-            <button className="btn primary big block" onClick={create} disabled={busy !== null} data-testid="create-room">
+            <Button size="lg" className="w-full" onClick={create} disabled={busy !== null} data-testid="create-room">
               {busy === 'create' ? <Spinner /> : <Icon name="plus" size={18} strokeWidth={2.4} />}
               {busy === 'create' ? 'Creating room…' : 'Create a room'}
-            </button>
+            </Button>
             <form onSubmit={join} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <label className="label" htmlFor="room-code">
-                Or join a friend’s room
-              </label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input id="room-code" className="input code" value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} placeholder="ABC123" autoComplete="off" autoCapitalize="characters" inputMode="text" />
-                <button className="btn" style={{ height: 52, flex: 'none' }} disabled={busy !== null} type="submit">
+              <Label htmlFor="room-code">Or join a friend’s room</Label>
+              <div className="flex gap-2">
+                <Input id="room-code" className="text-center text-[22px] font-extrabold uppercase tracking-[0.18em]" value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} placeholder="ABC123" autoComplete="off" autoCapitalize="characters" inputMode="text" />
+                <Button variant="secondary" disabled={busy !== null} type="submit">
                   {busy === 'join' ? <Spinner /> : 'Join'}
-                </button>
+                </Button>
               </div>
             </form>
             <p className="small">Everyone plays on their own phone. Rooms connect directly between devices; nothing is stored.</p>
@@ -218,25 +229,25 @@ export function GameSetup({ game }: { game: GameMeta }) {
 export function ImposterOptions(props: { minutes: number; setMinutes: (n: number) => void; category: string; setCategory: (c: string) => void; disabled?: boolean }) {
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="field">
-        <span className="label">Discussion time</span>
-        <div className="chips" role="group" aria-label="Discussion time">
+      <div className="flex flex-col gap-2">
+        <Label id="time-label">Discussion time</Label>
+        <ToggleGroup type="single" variant="chip" aria-labelledby="time-label" value={String(props.minutes)} onValueChange={(v) => v && props.setMinutes(Number(v))} disabled={props.disabled}>
           {[1, 2, 3, 5].map((m) => (
-            <button key={m} className="chip-btn" aria-pressed={props.minutes === m} disabled={props.disabled} onClick={() => props.setMinutes(m)}>
+            <ToggleGroupItem key={m} value={String(m)}>
               {m} min
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </div>
-      <div className="field">
-        <span className="label">Words</span>
-        <div className="chips" role="group" aria-label="Word category">
+      <div className="flex flex-col gap-2">
+        <Label id="words-label">Words</Label>
+        <ToggleGroup type="single" variant="chip" aria-labelledby="words-label" value={props.category} onValueChange={(v) => v && props.setCategory(v)} disabled={props.disabled}>
           {[ANY_CATEGORY, ...CATEGORY_NAMES].map((c) => (
-            <button key={c} className="chip-btn" aria-pressed={props.category === c} disabled={props.disabled} onClick={() => props.setCategory(c)}>
+            <ToggleGroupItem key={c} value={c}>
               {c}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </div>
     </section>
   );

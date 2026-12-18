@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Confirm, GameIntro, Toast, TopBar } from '../components/ui';
+import { Button } from '@/components/ui/button';
+import { Confirm, GameIntro, Toast, TopBar } from '../components/common';
 import { Icon } from '../components/Icon';
 import { GameMeta } from '../games/registry';
 import { ConnectFourGame } from '../games/connectFour/ConnectFourGame';
@@ -31,9 +32,9 @@ export function Play({ game, mode }: { game: GameMeta; mode: 'local' | 'online' 
         <main className="screen" style={{ ['--tint' as string]: game.tint }}>
           <div className="column" style={{ minHeight: '80dvh', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
             <h1 className="title">{text}</h1>
-            <button className="btn primary big" onClick={() => (roomStore.leave(), navigate('/'))}>
+            <Button size="lg" onClick={() => (roomStore.leave(), navigate('/'))}>
               Back to games
-            </button>
+            </Button>
           </div>
         </main>
       );
@@ -60,9 +61,9 @@ export function Play({ game, mode }: { game: GameMeta; mode: 'local' | 'online' 
           backIcon="close"
           right={
             s.online && s.toLobby ? (
-              <button className="icon-btn" aria-label="Back to lobby" onClick={() => s.toLobby?.()}>
+              <Button size="icon" variant="ghost" className="bg-card text-foreground" aria-label="Back to lobby" onClick={() => s.toLobby?.()}>
                 <Icon name="players" size={18} />
-              </button>
+              </Button>
             ) : undefined
           }
         />

@@ -1,7 +1,32 @@
 import { useState } from 'react';
-import { Brand, DeskNav, Switch, TabBar } from '../components/ui';
+import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { AppHeader, TabBar } from '../components/common';
 import { cleanName } from '../net/room';
 import { Settings as S, updateSettings, useSettings } from '../lib/settings';
+
+const MOTION: [S['motion'], string][] = [
+  ['system', 'Like my device'],
+  ['full', 'Full'],
+  ['reduced', 'Reduced'],
+];
+
+function ToggleRow({ id, title, hint, checked, onChange, first }: { id: string; title: string; hint: string; checked: boolean; onChange: (v: boolean) => void; first?: boolean }) {
+  return (
+    <div className={`flex min-h-[60px] items-center justify-between gap-4 px-4 py-2.5 ${first ? '' : 'border-t border-border'}`}>
+      <div>
+        <Label htmlFor={id} className="text-[15px] font-bold text-foreground">
+          {title}
+        </Label>
+        <div className="text-[13px] text-muted-foreground">{hint}</div>
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
 
 export function Settings() {
   const s = useSettings();
@@ -9,20 +34,14 @@ export function Settings() {
   return (
     <main className="screen with-tabs">
       <div className="wide">
-        <header className="home-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 40 }}>
-            <Brand />
-            <DeskNav current="settings" />
-          </div>
-        </header>
+        <AppHeader current="settings" />
         <div className="column" style={{ margin: 0, maxWidth: 560 }}>
           <h1 className="title">Settings</h1>
 
-          <div className="field">
-            <label htmlFor="settings-name">Your name</label>
-            <input
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="settings-name">Your name</Label>
+            <Input
               id="settings-name"
-              className="input"
               value={name}
               maxLength={20}
               placeholder="How friends will see you"
@@ -30,49 +49,33 @@ export function Settings() {
               onChange={(e) => setName(e.target.value)}
               onBlur={() => updateSettings({ name: name.trim() ? cleanName(name) : '' })}
             />
-            <span className="small">Used for online rooms and filled in when you set up a game.</span>
+            <span className="text-[13px] text-muted-foreground">Used for online rooms and filled in when you set up a game.</span>
           </div>
 
-          <div className="card" style={{ borderRadius: 24, overflow: 'hidden' }}>
-            <div className="toggle-row">
-              <div>
-                <b style={{ fontSize: 15 }}>Sounds</b>
-                <div className="small">Soft clicks for drops, moves and wins</div>
-              </div>
-              <Switch label="Sounds" checked={s.sounds} onChange={(v) => updateSettings({ sounds: v })} />
-            </div>
-            <div className="toggle-row" style={{ borderTop: '1px solid var(--line)' }}>
-              <div>
-                <b style={{ fontSize: 15 }}>Vibration</b>
-                <div className="small">On phones that support it</div>
-              </div>
-              <Switch label="Vibration" checked={s.haptics} onChange={(v) => updateSettings({ haptics: v })} />
-            </div>
-          </div>
+          <Card className="overflow-hidden">
+            <ToggleRow id="sounds" first title="Sounds" hint="Soft clicks for drops, moves and wins" checked={s.sounds} onChange={(v) => updateSettings({ sounds: v })} />
+            <ToggleRow id="haptics" title="Vibration" hint="On phones that support it" checked={s.haptics} onChange={(v) => updateSettings({ haptics: v })} />
+          </Card>
 
-          <div className="field">
-            <span className="label">Motion</span>
-            <div className="segmented" role="group" aria-label="Motion">
-              {(
-                [
-                  ['system', 'Like my device'],
-                  ['full', 'Full'],
-                  ['reduced', 'Reduced'],
-                ] as [S['motion'], string][]
-              ).map(([v, label]) => (
-                <button key={v} aria-pressed={s.motion === v} onClick={() => updateSettings({ motion: v })}>
+          <div className="flex flex-col gap-2">
+            <Label id="motion-label">Motion</Label>
+            <ToggleGroup type="single" aria-labelledby="motion-label" value={s.motion} onValueChange={(v) => v && updateSettings({ motion: v as S['motion'] })}>
+              {MOTION.map(([v, label]) => (
+                <ToggleGroupItem key={v} value={v}>
                   {label}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
           </div>
 
-          <div className="card" style={{ padding: 16, borderRadius: 24 }}>
-            <b style={{ fontSize: 15 }}>About GAME HUB</b>
-            <p className="small" style={{ marginTop: 6, lineHeight: 1.5 }}>
-              Connect Four, Checkers and Imposter. Play on one device, or online where each player uses their own phone. Online rooms connect devices directly; no account and no stored data. Tip: add GAME HUB to your Home Screen for a full-screen app.
-            </p>
-          </div>
+          <Card>
+            <CardContent className="flex flex-col gap-1.5 p-4">
+              <CardTitle className="text-[15px]">About GAME HUB</CardTitle>
+              <CardDescription className="leading-relaxed">
+                Connect Four, Checkers and Imposter. Play on one device, or online where each player uses their own phone. Online rooms connect devices directly; no account and no stored data. Tip: add GAME HUB to your Home Screen for a full-screen app.
+              </CardDescription>
+            </CardContent>
+          </Card>
         </div>
       </div>
       <TabBar current="settings" />

@@ -4,6 +4,7 @@ Een premium mobiele spelplatform met drie spellen: **Connect Four**, **Checkers*
 Speel op één toestel (samen of door de telefoon door te geven) of **online**, waarbij iedereen op zijn eigen telefoon speelt.
 
 Design: *Night Cabinet*, donker, rustig, met grote game-artwork en kleur die bij de spellen hoort.
+UI gebouwd met [shadcn/ui](https://ui.shadcn.com) (Radix + Tailwind CSS v4), met een eigen donker thema in `src/index.css`.
 
 ## Snel starten
 
@@ -53,8 +54,10 @@ src/
   net/              online kamers: host/gast-protocol, PeerJS-transport, in-memory transport voor tests
   session/          één interface voor lokaal en online spelen
   screens/          Home, spel-setup, lobby, kamers, instellingen, spelscherm
-  components/       covers (SVG-artwork), knoppen, navigatie, dialogen
-  styles/app.css    design tokens en componentstijlen
+  components/ui/    shadcn/ui-componenten (button, input, switch, toggle-group, alert-dialog, …)
+  components/       covers (SVG-artwork), navigatie, gedeelde onderdelen
+  index.css         Tailwind + shadcn-thema
+  styles/app.css    app- en spelstijlen (in de components-laag)
 tests/              Playwright end-to-end tests
 ```
 
@@ -64,3 +67,5 @@ tests/              Playwright end-to-end tests
 * Werkt als app op het beginscherm (Delen → Zet op beginscherm).
 * Respecteert *Beperk beweging*; in Instellingen kun je animaties ook zelf uit- of aanzetten.
 * Geluid en trillen zijn aan/uit te zetten.
+
+Nieuwe shadcn-componenten toevoegen: `npx shadcn@latest add <naam>` (zie `components.json`).

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Session } from '../../session/session';
-import { Avatar } from '../../components/ui';
+import { Avatar } from '../../components/common';
 import { Icon } from '../../components/Icon';
 import { buzz, reducedMotion } from '../../lib/settings';
 import { sfx } from '../../lib/sound';
@@ -75,7 +77,7 @@ function RoleCard({ v, revealed, onReveal, isImposter }: { v: ImpView; revealed:
         Your secret word
       </span>
       <span className="role-word">{v.word}</span>
-      <span className="pill">{v.category}</span>
+      <Badge>{v.category}</Badge>
       <span className="body" style={{ maxWidth: 270, marginTop: 16 }}>
         Describe it without saying it. Someone at the table doesn’t know the word.
       </span>
@@ -115,8 +117,9 @@ function LocalReveal({ v, session }: P) {
         </p>
       </div>
       <RoleCard v={v} revealed={revealed} onReveal={() => (setRevealed(true), sfx.reveal(), buzz(20))} isImposter={v.imposter === who} />
-      <button
-        className="btn primary big block"
+      <Button
+        size="lg"
+        className="w-full"
         disabled={!revealed}
         onClick={() => {
           setRevealed(false);
@@ -125,7 +128,7 @@ function LocalReveal({ v, session }: P) {
         data-testid="pass"
       >
         {revealed ? (isLast ? 'Hide and start the discussion' : `Hide and pass to ${v.players[nextIdx].name}`) : 'Reveal first'}
-      </button>
+      </Button>
     </>
   );
 }
@@ -150,9 +153,9 @@ function OnlineReveal({ v, session }: P) {
       </div>
       <RoleCard v={v} revealed={revealed || done} onReveal={() => (setRevealed(true), sfx.reveal(), buzz(20))} isImposter={v.word === null} />
       {!done && (
-        <button className="btn primary big block" disabled={!revealed} onClick={() => session.act({ type: 'seen' })} data-testid="ready">
+        <Button size="lg" className="w-full" disabled={!revealed} onClick={() => session.act({ type: 'seen' })} data-testid="ready">
           {revealed ? 'Got it, I’m ready' : 'Reveal first'}
-        </button>
+        </Button>
       )}
     </>
   );
@@ -220,9 +223,9 @@ function Discuss({ v, session }: P) {
         </button>
       )}
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <button className="btn primary big block" onClick={() => session.act({ type: 'startVote' }, 0)} data-testid="vote-now">
+        <Button size="lg" className="w-full" onClick={() => session.act({ type: 'startVote' }, 0)} data-testid="vote-now">
           We’re ready to vote
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -260,12 +263,12 @@ function LocalVote({ v, session }: P) {
       </div>
       <PeopleList v={v} chosen={pick} onPick={setPick} testid="accuse-list" />
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <button className="btn primary big block" disabled={pick === null} onClick={() => session.act({ type: 'accuse', target: pick }, 0)} data-testid="accuse">
+        <Button size="lg" className="w-full" disabled={pick === null} onClick={() => session.act({ type: 'accuse', target: pick }, 0)} data-testid="accuse">
           {pick === null ? 'Pick a player' : `Accuse ${v.players[pick].name}`}
-        </button>
-        <button className="btn ghost block" onClick={() => session.act({ type: 'accuse', target: null }, 0)}>
+        </Button>
+        <Button variant="ghost" className="w-full" onClick={() => session.act({ type: 'accuse', target: null }, 0)}>
           We can’t agree
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -287,9 +290,9 @@ function OnlineVote({ v, session, me }: P & { me: number }) {
         </p>
       </div>
       <PeopleList v={v} chosen={pick} onPick={(i) => !locked && setPick(i)} disabledSeat={me} testid="vote-list" />
-      <button className="btn primary big block" style={{ marginTop: 'auto' }} disabled={pick === null || locked} onClick={() => pick !== null && session.act({ type: 'vote', target: pick })} data-testid="lock-vote">
+      <Button size="lg" className="mt-auto w-full" disabled={pick === null || locked} onClick={() => pick !== null && session.act({ type: 'vote', target: pick })} data-testid="lock-vote">
         {locked ? `You voted for ${v.players[v.myVote!].name}` : pick === null ? 'Pick a player' : `Lock in vote for ${v.players[pick].name}`}
-      </button>
+      </Button>
     </>
   );
 }
@@ -342,9 +345,9 @@ function Result({ v, session }: P) {
       </div>
       <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {canNext ? (
-          <button className="btn primary big block" onClick={() => session.act({ type: 'next' }, 0)} data-testid="next-round">
+          <Button size="lg" className="w-full" onClick={() => session.act({ type: 'next' }, 0)} data-testid="next-round">
             Next round
-          </button>
+          </Button>
         ) : (
           <p className="small" style={{ textAlign: 'center' }}>
             Waiting for the host to start the next round…

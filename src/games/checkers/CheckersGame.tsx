@@ -1,4 +1,5 @@
 import { CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Session } from '../../session/session';
 import { buzz } from '../../lib/settings';
 import { sfx } from '../../lib/sound';
@@ -147,9 +148,9 @@ export function CheckersGame({ session }: { session: Session }) {
       </div>
       {card(bottom)}
       {over && (
-        <button className="btn primary big block" onClick={() => session.act({ type: 'rematch' }, 0)} data-testid="rematch">
+        <Button size="lg" className="w-full" onClick={() => session.act({ type: 'rematch' }, 0)} data-testid="rematch">
           Play again
-        </button>
+        </Button>
       )}
     </>
   );

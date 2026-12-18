@@ -1,4 +1,20 @@
 import { ReactNode, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { toast } from 'sonner';
+import { Avatar as AvatarRoot, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { cn } from '@/lib/utils';
 import { GameMeta } from '../games/registry';
 import { href } from '../lib/router';
 import { reducedMotion } from '../lib/settings';
@@ -29,28 +45,43 @@ const TABS: { id: Tab; label: string; path: string; icon: 'play' | 'rooms' | 'se
   { id: 'settings', label: 'Settings', path: '/settings', icon: 'settings' },
 ];
 
+/**
+ * The phone tab bar. It is rendered straight into <body> so it stays fixed to the
+ * screen: inside a screen, the page-transition animation would make "fixed" relative
+ * to that screen instead of the viewport.
+ */
 export function TabBar({ current }: { current: Tab }) {
-  return (
-    <nav className="tabbar" aria-label="Main">
+  return createPortal(
+    <nav className="tabbar" aria-label="Main" data-testid="tabbar">
       {TABS.map((t) => (
         <a key={t.id} className="tab" href={href(t.path)} aria-current={t.id === current ? 'page' : undefined}>
           <Icon name={t.icon} size={22} />
           {t.label}
         </a>
       ))}
-    </nav>
+    </nav>,
+    document.body,
   );
 }
 
-export function DeskNav({ current }: { current: Tab }) {
+/** Top header of the main screens; sticks to the top while the page scrolls. */
+export function AppHeader({ current, children }: { current: Tab; children?: ReactNode }) {
   return (
-    <nav className="desk-nav" aria-label="Main">
-      {TABS.map((t) => (
-        <a key={t.id} href={href(t.path)} aria-current={t.id === current ? 'page' : undefined}>
-          {t.id === 'play' ? 'Games' : t.label}
-        </a>
-      ))}
-    </nav>
+    <header className="app-header" data-testid="app-header">
+      <div className="app-header-inner">
+        <div className="flex items-center gap-10">
+          <Brand />
+          <nav className="desk-nav" aria-label="Sections">
+            {TABS.map((t) => (
+              <a key={t.id} href={href(t.path)} aria-current={t.id === current ? 'page' : undefined}>
+                {t.id === 'play' ? 'Games' : t.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <div className="flex items-center gap-3">{children}</div>
+      </div>
+    </header>
   );
 }
 
@@ -58,9 +89,9 @@ export function TopBar({ title, subtitle, onBack, backLabel = 'Back', backIcon =
   return (
     <header className="topbar">
       {onBack ? (
-        <button className="icon-btn" onClick={onBack} aria-label={backLabel}>
+        <Button size="icon" variant="ghost" className="bg-card text-foreground" onClick={onBack} aria-label={backLabel}>
           <Icon name={backIcon} size={backIcon === 'close' ? 18 : 20} strokeWidth={2.2} />
-        </button>
+        </Button>
       ) : (
         <span />
       )}
@@ -73,11 +104,11 @@ export function TopBar({ title, subtitle, onBack, backLabel = 'Back', backIcon =
   );
 }
 
-export function Avatar({ name, index, size = 36 }: { name: string; index: number; size?: number }) {
+export function Avatar({ name, index, size = 36, className }: { name: string; index: number; size?: number; className?: string }) {
   return (
-    <span className="avatar" style={{ width: size, height: size, background: AVATAR_COLORS[index % AVATAR_COLORS.length], fontSize: size * 0.4 }} aria-hidden="true">
-      {(name.trim()[0] || '?').toUpperCase()}
-    </span>
+    <AvatarRoot className={className} style={{ width: size, height: size }} aria-hidden="true">
+      <AvatarFallback style={{ background: AVATAR_COLORS[index % AVATAR_COLORS.length], fontSize: size * 0.4 }}>{(name.trim()[0] || '?').toUpperCase()}</AvatarFallback>
+    </AvatarRoot>
   );
 }
 
@@ -91,14 +122,12 @@ export function GameCard({ game, to }: { game: GameMeta; to: string }) {
           {game.eyebrow}
         </span>
         <span className="gcard-title">{game.title}</span>
-        <span className="body" style={{ fontSize: 15 }}>
-          {game.tagline}
-        </span>
+        <span className="body text-[15px]">{game.tagline}</span>
         <span className="gcard-foot">
-          <span className="pill">
+          <Badge>
             <Icon name="players" size={15} />
             {game.playersLabel}
-          </span>
+          </Badge>
           <span className="gcard-play">Play</span>
         </span>
       </div>
@@ -106,45 +135,30 @@ export function GameCard({ game, to }: { game: GameMeta; to: string }) {
   );
 }
 
+/** Shows a game's rejection message (for example "Not your turn") as a toast. */
 export function Toast({ notice }: { notice: { text: string; n: number } | null }) {
-  const [shown, setShown] = useState<{ text: string; n: number } | null>(null);
   useEffect(() => {
-    if (!notice) return;
-    setShown(notice);
-    const t = setTimeout(() => setShown(null), 2400);
-    return () => clearTimeout(t);
+    if (notice) toast(notice.text, { id: 'game-notice', duration: 2400 });
   }, [notice]);
-  if (!shown) return null;
-  return (
-    <div className="toast" role="status" key={shown.n}>
-      {shown.text}
-    </div>
-  );
+  return null;
 }
 
 export function Confirm({ title, body, confirm, onConfirm, onCancel, danger }: { title: string; body?: string; confirm: string; onConfirm: () => void; onCancel: () => void; danger?: boolean }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [onCancel]);
   return (
-    <div className="scrim" onClick={onCancel}>
-      <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" onClick={(e) => e.stopPropagation()}>
-        <h2 id="dlg-title" className="h2">
-          {title}
-        </h2>
-        {body && <p className="body">{body}</p>}
-        <div className="actions-row" style={{ marginTop: 8 }}>
-          <button className="btn" onClick={onCancel} autoFocus>
-            Cancel
-          </button>
-          <button className={danger ? 'btn danger' : 'btn primary'} onClick={onConfirm}>
+    <AlertDialog open onOpenChange={(open) => !open && onCancel()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          {body ? <AlertDialogDescription>{body}</AlertDialogDescription> : <AlertDialogDescription className="sr-only">{title}</AlertDialogDescription>}
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction className={cn(danger && 'bg-destructive text-[#2a0808] hover:bg-destructive/90')} onClick={onConfirm}>
             {confirm}
-          </button>
-        </div>
-      </div>
-    </div>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -170,10 +184,6 @@ export function GameIntro({ game, subtitle }: { game: GameMeta; subtitle: string
       </div>
     </div>
   );
-}
-
-export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <button className="switch" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} />;
 }
 
 export function Spinner() {

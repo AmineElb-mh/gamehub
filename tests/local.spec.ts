@@ -16,7 +16,7 @@ test('home shows the three games and opens one', async ({ page }) => {
   for (const id of ['connect-four', 'checkers', 'imposter']) await expect(page.getByTestId(`card-${id}`)).toBeVisible();
   await page.getByTestId('card-checkers').click();
   await expect(page.getByRole('heading', { name: 'Checkers' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'On this device' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: 'On this device' })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('Connect Four on one device: play to a win, then rematch', async ({ page }) => {
@@ -63,8 +63,8 @@ test('Imposter on one device: pass the phone, discuss, accuse, reveal', async ({
   await expect(page.getByText('3 of 8 · min 3')).toBeVisible();
   await page.getByRole('button', { name: 'Add player' }).click();
   await page.getByLabel('Player 4 name').fill('Noah');
-  await page.getByRole('button', { name: '1 min' }).click();
-  await page.getByRole('button', { name: 'Food' }).click();
+  await page.getByRole('radio', { name: '1 min' }).click();
+  await page.getByRole('radio', { name: 'Food' }).click();
   await page.getByTestId('start-local').click();
 
   let imposter = '';
@@ -96,4 +96,36 @@ test('settings remember your name', async ({ page }) => {
   await expect(page.getByText(/, Amine$/)).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('Profile and settings')).toContainText('A');
+});
+
+test('the tab bar stays on screen while the page scrolls', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.getByTestId('tabbar');
+  await expect(bar).toBeVisible();
+  const vh = page.viewportSize()!.height;
+  for (const y of [0, 400, 100000]) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(100);
+    const box = (await bar.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(vh);
+    expect(box.y + box.height).toBeGreaterThan(vh - 120);
+  }
+  await page.getByRole('link', { name: 'Rooms' }).click();
+  await expect(page.getByRole('heading', { name: 'Play together, anywhere' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Rooms' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('on desktop the header sticks to the top', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 640 } });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await expect(page.getByTestId('tabbar')).toBeHidden();
+  await page.waitForTimeout(700); // let the page-in animation finish
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(740);
+  await page.evaluate(() => window.scrollTo(0, 100000));
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const box = (await page.getByTestId('app-header').boundingBox())!;
+  expect(Math.abs(box.y)).toBeLessThan(1);
+  await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Games' })).toBeVisible();
 });

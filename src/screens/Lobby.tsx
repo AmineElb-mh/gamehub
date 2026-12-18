@@ -1,6 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { Avatar, Confirm, Spinner, TopBar } from '../components/ui';
+import { Avatar, Confirm, Spinner, TopBar } from '../components/common';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { gameById } from '../games/registry';
 import { ANY_CATEGORY } from '../games/imposter/words';
 import { cleanName, formatCode, HostRoom } from '../net/room';
@@ -78,10 +83,10 @@ export function Lobby({ code }: { code: string }) {
             </div>
             <strong data-testid="room-code">{formatCode(code)}</strong>
           </div>
-          <button className="btn primary" style={{ height: 44, padding: '0 18px' }} onClick={share}>
+          <Button size="sm" onClick={share}>
             <Icon name={copied ? 'check' : 'share'} size={16} strokeWidth={2.2} />
             {copied ? 'Link copied' : 'Invite'}
-          </button>
+          </Button>
         </div>
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -103,15 +108,13 @@ export function Lobby({ code }: { code: string }) {
                   {m.id === room.myId ? ' (you)' : ''}
                 </span>
                 {m.host && (
-                  <span className="pill" style={{ height: 24, fontSize: 11 }}>
-                    Host
-                  </span>
+                  <Badge variant="outline">Host</Badge>
                 )}
                 <span className="dot" style={{ background: m.online ? '#46C37B' : '#52525B', marginRight: m.host || !host ? 12 : 0 }} title={m.online ? 'Online' : 'Offline'} />
                 {host && !m.host && (
-                  <button className="icon-btn" style={{ background: 'transparent', color: '#A1A1AA' }} aria-label={`Remove ${m.name}`} onClick={() => host.kick(m.id)}>
+                  <Button variant="ghost" size="icon" className="bg-transparent text-muted-foreground" aria-label={`Remove ${m.name}`} onClick={() => host.kick(m.id)}>
                     <Icon name="close" size={16} strokeWidth={2.2} />
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
@@ -133,19 +136,17 @@ export function Lobby({ code }: { code: string }) {
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
           {host ? (
             <>
-              <button className="btn primary big block" onClick={startGame} disabled={!!waiting} data-testid="start-online">
+              <Button size="lg" className="w-full" onClick={startGame} disabled={!!waiting} data-testid="start-online">
                 {waiting ?? 'Start game'}
                 {!waiting && <Icon name="arrow" size={18} strokeWidth={2.4} />}
-              </button>
+              </Button>
               {startError && <p className="error-text">{startError}</p>}
             </>
           ) : (
-            <div className="card" style={{ padding: 16, display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'center' }}>
+            <Card className="flex-row items-center justify-center gap-3 p-4">
               <Spinner />
-              <span className="small" style={{ color: '#C4C4CC' }}>
-                Waiting for the host to start…
-              </span>
-            </div>
+              <span className="text-[13px] text-zinc-300">Waiting for the host to start…</span>
+            </Card>
           )}
         </div>
       </div>
@@ -171,15 +172,15 @@ function Ended({ text }: { text: string }) {
     <main className="screen">
       <div className="column" style={{ minHeight: '80dvh', justifyContent: 'center', textAlign: 'center', alignItems: 'center' }}>
         <h1 className="title">{text}</h1>
-        <button
-          className="btn primary big"
+        <Button
+          size="lg"
           onClick={() => {
             roomStore.leave();
             navigate('/');
           }}
         >
           Back to games
-        </button>
+        </Button>
       </div>
     </main>
   );
@@ -216,14 +217,14 @@ export function JoinByLink({ code }: { code: string }) {
           <span className="eyebrow">You’re invited</span>
           <h1 className="title">Join room {formatCode(code)}</h1>
         </div>
-        <div className="field">
-          <label htmlFor="join-name">Your name</label>
-          <input id="join-name" className="input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="How friends will see you" autoComplete="nickname" autoFocus={!settings.name} />
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="join-name">Your name</Label>
+          <Input id="join-name" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="How friends will see you" autoComplete="nickname" autoFocus={!settings.name} />
         </div>
-        <button className="btn primary big block" type="submit" disabled={busy} data-testid="join-room">
+        <Button size="lg" className="w-full" type="submit" disabled={busy} data-testid="join-room">
           {busy && <Spinner />}
           {busy ? 'Joining…' : 'Join room'}
-        </button>
+        </Button>
         {error && (
           <p className="error-text" role="alert">
             {error}

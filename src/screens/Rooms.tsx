@@ -1,7 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { GameGlyph } from '../components/Covers';
 import { Icon } from '../components/Icon';
-import { Brand, DeskNav, Spinner, TabBar } from '../components/ui';
+import { AppHeader, Spinner, TabBar } from '../components/common';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { gameById, GAMES } from '../games/registry';
 import { cleanName, formatCode, normalizeCode } from '../net/room';
 import { roomStore, useRoom } from '../net/roomStore';
@@ -38,12 +42,7 @@ export function Rooms() {
   return (
     <main className="screen with-tabs">
       <div className="wide" style={{ maxWidth: 1280 }}>
-        <header className="home-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 40 }}>
-            <Brand />
-            <DeskNav current="rooms" />
-          </div>
-        </header>
+        <AppHeader current="rooms" />
         <div className="column" style={{ margin: 0, maxWidth: 560 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span className="eyebrow">Online</span>
@@ -62,28 +61,30 @@ export function Rooms() {
             </a>
           )}
 
-          <form className="card" onSubmit={join} style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14, borderRadius: 24 }}>
-            <h2 className="h2" style={{ fontSize: 18 }}>
-              Join with a code
-            </h2>
-            <div className="field">
-              <label htmlFor="rooms-name">Your name</label>
-              <input id="rooms-name" className="input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="How friends will see you" autoComplete="nickname" style={{ background: 'var(--bg)' }} />
-            </div>
-            <div className="field">
-              <label htmlFor="rooms-code">Room code</label>
-              <input id="rooms-code" className="input code" value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} placeholder="ABC123" autoComplete="off" autoCapitalize="characters" style={{ background: 'var(--bg)' }} />
-            </div>
-            <button className="btn primary big block" disabled={busy} type="submit" data-testid="rooms-join">
-              {busy && <Spinner />}
-              {busy ? 'Joining…' : 'Join room'}
-            </button>
-            {error && (
-              <p className="error-text" role="alert">
-                {error}
-              </p>
-            )}
-          </form>
+          <Card>
+            <form onSubmit={join}>
+              <CardContent className="flex flex-col gap-3.5">
+                <CardTitle>Join with a code</CardTitle>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="rooms-name">Your name</Label>
+                  <Input id="rooms-name" className="bg-background" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="How friends will see you" autoComplete="nickname" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="rooms-code">Room code</Label>
+                  <Input id="rooms-code" className="bg-background text-center text-[22px] font-extrabold uppercase tracking-[0.18em]" value={code} onChange={(e) => setCode(normalizeCode(e.target.value))} placeholder="ABC123" autoComplete="off" autoCapitalize="characters" />
+                </div>
+                <Button size="lg" className="w-full" disabled={busy} type="submit" data-testid="rooms-join">
+                  {busy && <Spinner />}
+                  {busy ? 'Joining…' : 'Join room'}
+                </Button>
+                {error && (
+                  <p className="error-text" role="alert">
+                    {error}
+                  </p>
+                )}
+              </CardContent>
+            </form>
+          </Card>
 
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h2 className="eyebrow">Or open a new room</h2>

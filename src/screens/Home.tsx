@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { GameGlyph } from '../components/Covers';
-import { Avatar, Brand, DeskNav, GameCard, TabBar } from '../components/ui';
+import { AppHeader, Avatar, GameCard, TabBar } from '../components/common';
+import { Button } from '@/components/ui/button';
 import { gameById, GAMES } from '../games/registry';
 import { ago, getRecent } from '../lib/recent';
 import { href } from '../lib/router';
@@ -20,20 +21,14 @@ export function Home() {
   return (
     <main className="screen with-tabs">
       <div className="wide">
-        <header className="home-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 40 }}>
-            <Brand />
-            <DeskNav current="play" />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <a className="btn desk-only" href={href('/rooms')} style={{ height: 44 }}>
-              Join a room
-            </a>
-            <a className="avatar-btn" href={href('/settings')} aria-label="Profile and settings">
-              {name ? <Avatar name={name} index={0} size={42} /> : <span aria-hidden="true">?</span>}
-            </a>
-          </div>
-        </header>
+        <AppHeader current="play">
+          <Button asChild variant="secondary" size="sm" className="desk-only">
+            <a href={href('/rooms')}>Join a room</a>
+          </Button>
+          <a className="avatar-btn" href={href('/settings')} aria-label="Profile and settings">
+            {name ? <Avatar name={name} index={0} size={42} /> : <span aria-hidden="true">?</span>}
+          </a>
+        </AppHeader>
 
         <section className="home-hero">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: '1 1 480px' }}>

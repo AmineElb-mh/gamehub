@@ -8,6 +8,7 @@ import { JoinByLink, Lobby } from './screens/Lobby';
 import { Play } from './screens/Play';
 import { Rooms } from './screens/Rooms';
 import { Settings } from './screens/Settings';
+import { Toaster } from '@/components/ui/sonner';
 
 export function App() {
   const route = useRoute();
@@ -30,5 +31,10 @@ export function App() {
     if (!screen) navigate('/', { replace: true });
   }, [screen]);
 
-  return <div key={key}>{screen}</div>;
+  return (
+    <>
+      <div key={key}>{screen}</div>
+      <Toaster />
+    </>
+  );
 }

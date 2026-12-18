@@ -9,7 +9,7 @@ async function player(browser: Browser, name: string): Promise<Page> {
 
 async function host(page: Page, game: string) {
   await page.goto(`/#/game/${game}`);
-  await page.getByRole('button', { name: 'Online' }).click();
+  await page.getByRole('radio', { name: 'Online' }).click();
   await page.getByTestId('create-room').click();
   const code = (await page.getByTestId('room-code').innerText()).replace('-', '');
   expect(code).toMatch(/^[A-Z0-9]{6}$/);
@@ -78,7 +78,7 @@ test('Imposter online: four phones, private roles, secret votes, reveal', async 
   const code = await host(pages[0], 'imposter');
   for (const p of pages.slice(1)) await join(p, code);
   await expect(pages[0].getByTestId('members').locator('li')).toHaveCount(4);
-  await pages[0].getByRole('button', { name: 'Animals' }).click();
+  await pages[0].getByRole('radio', { name: 'Animals' }).click();
   await pages[0].getByTestId('start-online').click();
 
   const roles: string[] = [];
