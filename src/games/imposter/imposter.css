@@ -1,0 +1,215 @@
+.role-card {
+  flex: 1;
+  min-height: 340px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  animation: flip-in 0.55s var(--ease) both;
+}
+.role-card.covered {
+  background: linear-gradient(160deg, #1d1a2c 0%, #121218 100%);
+  color: #fff;
+  gap: 16px;
+  transition: transform 0.2s var(--ease);
+}
+.role-card.covered:active {
+  transform: scale(0.98);
+}
+.role-card.word {
+  border-color: rgba(143, 180, 255, 0.3);
+  background: radial-gradient(90% 60% at 50% 20%, #1c2b52 0%, #141420 70%);
+}
+.role-card.imposter {
+  border-color: rgba(142, 78, 198, 0.45);
+  background: radial-gradient(90% 60% at 50% 25%, #3b1d5e 0%, #140d22 65%, #0b0b0f 100%);
+}
+.role-word {
+  font-size: clamp(36px, 11vw, 52px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.role-eye {
+  width: 112px;
+  height: 112px;
+  border-radius: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(closest-side, rgba(62, 139, 255, 0.35), rgba(142, 78, 198, 0.08) 70%, rgba(142, 78, 198, 0));
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+    opacity: 0.8;
+  }
+}
+@keyframes flip-in {
+  from {
+    transform: perspective(1200px) rotateY(-70deg) scale(0.96);
+    opacity: 0.3;
+  }
+}
+
+.discuss-head {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+.timer {
+  position: relative;
+  width: 148px;
+  height: 148px;
+}
+.timer-ring {
+  transition: stroke-dashoffset 0.3s linear;
+}
+.timer-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.timer-label b {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.timer-label span {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.peek {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--text-3);
+  border-radius: 18px;
+}
+
+.vote-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.vote-row {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 10px;
+  border-radius: 18px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s var(--ease);
+}
+.vote-row:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.vote-row:disabled {
+  opacity: 0.5;
+}
+.vote-row .name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+}
+.vote-row.on {
+  border-color: var(--im-purple);
+  background: #231a36;
+}
+.vote-row .radio {
+  width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  border: 2px solid #3f3f46;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bg);
+  flex: none;
+}
+.vote-row.on .radio {
+  border-color: #c4b5fd;
+  background: #c4b5fd;
+}
+
+.result {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.result-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 8px 4px;
+  border-radius: 32px;
+  background: radial-gradient(80% 70% at 50% 30%, rgba(62, 31, 102, 0.9) 0%, rgba(11, 11, 15, 0) 75%);
+}
+.result-name {
+  font-size: clamp(44px, 13vw, 64px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  animation: name-in 0.9s var(--ease) 0.4s both;
+}
+@keyframes name-in {
+  from {
+    letter-spacing: 0.3em;
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+.rise {
+  animation: rise 0.8s var(--ease) both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px) scale(0.94);
+    opacity: 0;
+  }
+}
+.result-after,
+.result-scores {
+  transition: opacity 0.6s ease;
+}
+.result-scores {
+  border-radius: 24px;
+  padding-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+}
+.score-row .name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+.score-row b {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}

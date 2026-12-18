@@ -1,0 +1,9 @@
+{
+  "name": "GAME HUB",
+  "short_name": "GAME HUB",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B0B0F",
+  "theme_color": "#0B0B0F",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
