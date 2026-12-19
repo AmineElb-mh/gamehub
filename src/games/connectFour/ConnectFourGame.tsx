@@ -1,12 +1,17 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Session } from '../../session/session';
-import { buzz } from '../../lib/settings';
+import { buzz, reducedMotion } from '../../lib/settings';
 import { sfx } from '../../lib/sound';
 import { C4State, COLS, dropRow } from './engine';
 import './connectFour.css';
 
 const COLOR = ['red', 'yellow'] as const;
+/**
+ * The drop animation (connectFour.css: 0.5s, cubic-bezier(.45, 0, .75, 1.3)) first
+ * reaches the bottom 83% of the way through, at 415 ms. The tick is timed to that moment.
+ */
+const LAND_MS = 415;
 const LABEL = ['Red', 'Yellow'];
 
 export function ConnectFourGame({ session }: { session: Session }) {
@@ -15,17 +20,24 @@ export function ConnectFourGame({ session }: { session: Session }) {
   const over = s.outcome !== null;
   const myTurn = !over && (seat === null || seat === s.turn);
   const winSet = new Set(s.winLine.map(([r, c]) => `${r}-${c}`));
-  const prevMoves = useRef(s.moves);
+  const prevMoves = useRef<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const previewRow = myTurn && hover !== null ? dropRow(s.board, hover) : -1;
 
   useEffect(() => {
-    if (s.moves > prevMoves.current) {
-      sfx.drop();
-      buzz(10);
-      if (s.outcome !== null && s.outcome !== 'draw') setTimeout(() => sfx.win(), 350);
-    }
+    const prev = prevMoves.current;
     prevMoves.current = s.moves;
+    // A fresh board: when the game opens (not when resuming one) and after "Play again".
+    if (s.moves === 0 && s.outcome === null && (prev === null || prev > 0)) {
+      sfx.letsgo();
+      return;
+    }
+    if (prev === null || s.moves <= prev) return;
+    const land = reducedMotion() ? 0 : LAND_MS;
+    sfx.tick(land);
+    const t = setTimeout(() => buzz(10), land);
+    if (s.outcome !== null && s.outcome !== 'draw') setTimeout(() => sfx.win(), land + 350);
+    return () => clearTimeout(t);
   }, [s.moves, s.outcome]);
 
   const name = (i: number) => (online && seat === i ? 'You' : s.players[i]?.name ?? LABEL[i]);
